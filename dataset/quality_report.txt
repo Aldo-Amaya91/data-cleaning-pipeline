@@ -1,0 +1,25 @@
+DATA QUALITY REPORT
+Generated: 2026-12-16T15:57:09Z
+
+1. Files processed
+   Files received (raw/):     42
+   Valid files:               38 (90.5%)
+   Invalid files:             4 (9.5%)
+   Cleaned files (clean/):    38
+   Archive files (archive/):  38
+   Rows in the dataset CSV:   38
+
+2. Invalid files and reasons
+   - product_005_20261216T155656Z.json: broken JSON
+   - product_006_20261216T155656Z.json: missing required fields
+   - product_011_20261216T155655Z.json: file is empty
+   - product_012_20261216T155650Z.json: file is empty
+
+3. Missing values in the dataset
+   product_id   0
+   name         0
+   category     0
+   price        0
+   color        1
+   stock        0
+   created_at   1
