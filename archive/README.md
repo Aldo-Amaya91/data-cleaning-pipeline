@@ -1,3 +1,5 @@
-# archive — Phase 4: Archived originals
+# archive/ — Stage 3 archive
 
-Once a raw file has moved all the way through the pipeline, store a copy of the untouched original here. This gives us traceability if a question comes up later and lets us reprocess the data without asking for the source again.
+Untouched copies of the original files that were processed successfully, kept
+for traceability and reprocessing. A file is archived only if it was cleaned
+without errors (all or nothing). Regenerated on every run; not versioned.

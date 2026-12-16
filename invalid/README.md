@@ -1,3 +1,5 @@
-# invalid — Phase 2: Rejected data
+# invalid/ — Stage 2 quarantine
 
-Whenever a file fails your validation rules (missing fields, bad schema, unreadable data, etc.), park it here along with any notes you need for follow-up. Nothing in this folder moves forward in the pipeline until the issues are fixed.
+Files that failed validation: empty files, broken JSON or missing required
+fields. `validate_and_route.sh` copies them here and logs the reason, so they can
+be fixed at the source. Regenerated on every run; its contents are not versioned.

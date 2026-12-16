@@ -1,3 +1,5 @@
-# raw — Phase 1: Organized files
+# raw/ — Stage 1 output
 
-Move files here after you normalize their filenames (e.g., consistent casing, spaces to underscores). Do not touch the file contents yet—this stage is only for tidy naming so downstream scripts can reference the files reliably.
+Copies of the source files with normalized names: lowercase, underscores instead
+of spaces and hyphens, and a UTC timestamp (`product_NNN_<timestamp>.json`).
+Written by `organize_files.sh` on every run; its contents are not versioned.

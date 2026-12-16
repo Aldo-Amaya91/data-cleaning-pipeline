@@ -30,6 +30,27 @@ a time, so new files are picked up on the next run.
        ▼
     dataset/quality_report.txt    validation, processing and missing-value summary
 
+## Sample output
+
+First rows of `dataset/clean_products.csv`. Gaps stay visible instead of being
+filled, and `created_at` keeps the precision of each source file:
+
+| product_id | name | category | price | color | stock | created_at |
+|---|---|---|---|---|---|---|
+| P001 | Running Shoes | footwear | 89.99 | blue | 34 | 2025-01-10T08:30:00Z |
+| P002 | Wireless Mouse | electronics | 19.99 | black | 120 | 2025-01-10T09:10:00Z |
+| P003 | Office Chair | furniture | 129.0 | | 15 | |
+| P004 | Yoga Mat | fitness | 29.99 | green | 50 | 2025-01-12 |
+
+Every run leaves a trace in `logs/YYYY-MM-DD.log`:
+
+    2026-12-16T19:53:37Z [run_pipeline.sh] START pipeline
+    2026-12-16T19:53:38Z - validate_json.py: INVALID raw/product_005_20261216T195338Z.json - broken JSON
+    2026-12-16T19:53:38Z [validate_and_route.sh] INVALID raw/product_005_20261216T195338Z.json -> copied to invalid/
+    2026-12-16T19:53:39Z - process_jsons.py: ARCHIVED raw/product_001_20261216T195337Z.json -> archive/product_001_20261216T195337Z.json
+    2026-12-16T19:53:40Z - quality_report.py: REPORT written to dataset/quality_report.txt
+    2026-12-16T19:53:40Z [run_pipeline.sh] FINISH pipeline
+
 ## Key findings
 
 - **9.5% of the files failed validation.** Empty files, broken JSON and records

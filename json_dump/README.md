@@ -1,3 +1,5 @@
-# json_dump — Phase 0: Incoming data
+# json_dump/ — Source data
 
-Drop every raw file you receive from the source systems into this folder exactly as it arrives. Keep the messy filenames and inconsistent structures for now—we want an untouched snapshot of the original data before we start cleaning anything.
+Sample input for the pipeline: product files exactly as they were received, with
+inconsistent filenames, extensions and schemas. The pipeline only reads from this
+folder and never modifies it.

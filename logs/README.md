@@ -1,3 +1,5 @@
-# logs — Cross-cutting: Pipeline logs
+# logs/ — Run logs
 
-Store any run logs, error reports, and audit artifacts here each time you execute the pipeline. When something breaks or auditors ask questions, we should be able to open this folder and reconstruct exactly what happened.
+Every script appends UTC-timestamped entries to a daily log file
+(`YYYY-MM-DD.log`), so any run can be reconstructed afterwards. Log files are
+not versioned.
