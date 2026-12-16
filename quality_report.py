@@ -2,7 +2,7 @@
 """
 quality_report.py
 
-Generate a quality report that summarized the valid and invalid
+Generate a quality report that summarizes the valid and invalid
 files processed by the pipeline. The report is written to
 dataset/quality_report.txt
 """
@@ -14,7 +14,7 @@ import glob
 import datetime
 import pandas as pd
 
-# ---------- loggin --------
+# ---------- logging ----------
 LOGS_DIR = "logs"
 TODAY = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
 LOG_FILE = os.path.join(LOGS_DIR, f"{TODAY}.log")
@@ -22,7 +22,7 @@ os.makedirs(LOGS_DIR, exist_ok=True)
 
 
 def log(message):
-    timestamp= datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with open(LOG_FILE, "a") as f:
         f.write(f"{timestamp} - quality_report.py: {message}\n")
 # -------------------
@@ -43,11 +43,12 @@ for required in [VALID_FILES, DATASET_FILE]:
     if not os.path.exists(required):
         log(f"ERROR {required} not found - run the pipeline first")
         sys.exit(1)
+
 # ---------- count files at each stage --------------
 total = len(glob.glob(os.path.join(RAW_DIR, "*.json")))
-invalid_files = sorted(glob.glob(os.path.join(INVALID_DIR, "*json")))
-cleaned = len(glob.glob(os.path.join(CLEAN_DIR, "*json")))
-archived = len(glob.glob(os.path.join(ARCHIVE_DIR, "*json")))
+invalid_files = sorted(glob.glob(os.path.join(INVALID_DIR, "*.json")))
+cleaned = len(glob.glob(os.path.join(CLEAN_DIR, "*.json")))
+archived = len(glob.glob(os.path.join(ARCHIVE_DIR, "*.json")))
 
 valid = 0
 with open(VALID_FILES) as f:
@@ -94,7 +95,7 @@ lines.append("2. Invalid files and reasons")
 for path in invalid_files:
     lines.append(f"   - {os.path.basename(path)}: {rejection_reason(path)}")
 lines.append("")
-lines.append(f"3. Missing values in the dataset")
+lines.append("3. Missing values in the dataset")
 for column, count in missing.items():
     lines.append(f"   {column:<12} {count}")
 

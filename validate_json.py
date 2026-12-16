@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""
+validate_json.py
+
+Validate a single JSON file passed as an argument. Exits with 0 if the
+file is valid and 1 if it is empty, broken or missing required fields.
+Every result is written to the daily log.
+"""
 
 import json
 import sys
@@ -13,49 +20,29 @@ os.makedirs(LOGS_DIR, exist_ok=True)
 
 def log(message):
     """
-    TODO:
-    Implement this function to write a timestamped log message
-    to the daily log file.
+    Append a UTC-timestamped message to the daily log file.
 
     Format:
     YYYY-MM-DDTHH:MM:SSZ - validate_json.py: <message>
     """
-    # TODO:
-    # 1. Generate a UTC timestamp
-    # 2. Open LOG_FILE in append mode
-    # 3. Write the formatted log message
     timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with open(LOG_FILE, "a") as f:
-        f.write(f"{timestamp} - validate_json.py: {message}\n") 
+        f.write(f"{timestamp} - validate_json.py: {message}\n")
 # -----------------------------
 
-# TODO:
-# Check that exactly one command-line argument was provided.
-# If not:
-# - Write a log entry
-# - Exit the script with a non-zero status
+# Exactly one argument is expected: the path of the JSON file
 if len(sys.argv) != 2:
     log("ERROR: expected exactly one argument (the JSON filepath)")
-    sys.exit(1) 
+    sys.exit(1)
 
-# TODO:
-# Extract the file path from sys.argv.
 path = sys.argv[1]
 
-# TODO:
-# Check if the file is empty.
-# If it is:
-# - Write a log entry
-# - Exit the script with a non-zero status
+# Reject empty files
 if os.path.getsize(path) == 0:
     log(f"INVALID {path} - file is empty")
     sys.exit(1)
 
-# TODO:
-# Load the JSON file.
-# If parsing fails:
-# - Write a log entry
-# - Exit the script with a non-zero status
+# Reject files that are not valid JSON
 try:
     with open(path) as f:
         data = json.load(f)
@@ -63,7 +50,7 @@ except json.JSONDecodeError:
     log(f"INVALID {path} - broken JSON")
     sys.exit(1)
 
-# Check required fields
+# Check required fields (id and name can be top-level or inside "product")
 product = data.get("product", {})
 
 has_id = "product_id" in data or "id" in product
