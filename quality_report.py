@@ -14,18 +14,7 @@ import glob
 import datetime
 import pandas as pd
 
-# ---------- logging ----------
-LOGS_DIR = "logs"
-TODAY = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-LOG_FILE = os.path.join(LOGS_DIR, f"{TODAY}.log")
-os.makedirs(LOGS_DIR, exist_ok=True)
-
-
-def log(message):
-    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    with open(LOG_FILE, "a") as f:
-        f.write(f"{timestamp} - quality_report.py: {message}\n")
-# -------------------
+from pipeline_log import log
 
 RAW_DIR = "raw"
 INVALID_DIR = "invalid"

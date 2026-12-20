@@ -63,16 +63,16 @@ Every run leaves a trace in `logs/YYYY-MM-DD.log`:
   cleaning stage maps both variants onto one flat schema.
 - **Numbers often arrive as text.** 32% of prices and 16% of stock values were
   stored as strings and are converted to numbers; names are trimmed of extra
-  whitespace. Every value could be parsed, so the zero defaults for price and
-  stock never had to apply.
+  whitespace. Every value could be parsed; one that could not would be left
+  empty rather than set to 0.
 - **Filenames follow no convention.** They mix four capitalizations (`product`,
   `Product`, `PRODUCT`, `PrOducT`) and three separators (space, hyphen,
   underscore), and only half end in a lowercase `.json`: the rest use `.JSON`,
   `.Json`, `.JSoN`, and one is even a `.txt` file with valid JSON inside. Stage 1
   renames every file to `product_NNN_<UTC timestamp>.json`.
 - **Gaps are reported, not filled.** Missing colors or creation dates stay empty
-  in the CSV and are counted in the quality report instead of being replaced with
-  invented values. `created_at` also mixes precision: values from files that used
+  in the CSV, as would a missing or unreadable price or stock, and are counted in
+  the quality report instead of being replaced with invented values. `created_at` also mixes precision: values from files that used
   `created` are date-only, while the rest are full UTC timestamps, so converting
   it to a single datetime type is the natural next step.
 
@@ -84,14 +84,18 @@ Every run leaves a trace in `logs/YYYY-MM-DD.log`:
   to it, so running the pipeline twice gives the same result.
 - **Rejected files are quarantined, not deleted.** They wait in `invalid/` with
   the reason in the log: empty file, broken JSON or missing required fields.
+- **Missing numbers stay missing.** A price or stock that is absent or not
+  numeric is stored as null, not 0, so averages and totals only use real values.
+  Stock uses pandas' nullable integer type (`Int64`) to keep those gaps.
 - **All or nothing per file.** Normalizing, writing to `clean/` and archiving run
   inside one `try` block. A file is archived only if every step succeeded;
   otherwise its partial output is removed, the error is logged and the run moves
   on to the next file.
 - **Every step leaves a trace.** All scripts append UTC-timestamped entries to a
-  daily log (`logs/YYYY-MM-DD.log`), and the orchestrator stops at the first
-  failing stage with a non-zero exit code (`set -e`), so the pipeline can be
-  scheduled and monitored.
+  daily log (`logs/YYYY-MM-DD.log`), and the Python scripts share one logging
+  module (`pipeline_log.py`), so the format is defined in a single place. The
+  orchestrator stops at the first failing stage with a non-zero exit code
+  (`set -e`), so the pipeline can be scheduled and monitored.
 
 ## Repository structure
 
@@ -103,6 +107,7 @@ Every run leaves a trace in `logs/YYYY-MM-DD.log`:
 | `process_jsons.py` | Stage 3: cleans each valid file into `clean/` and archives the original in `archive/` |
 | `merge_to_dataset.py` | Stage 4: merges the clean files into `dataset/clean_products.csv` |
 | `quality_report.py` | Stage 5: writes `dataset/quality_report.txt` |
+| `pipeline_log.py` | Shared logging for the Python scripts |
 | `json_dump/` | Sample input: product files as received |
 | `dataset/` | Final dataset and data quality report |
 | `raw/`, `invalid/`, `clean/`, `archive/`, `logs/` | Working folders, regenerated on every run (contents not versioned) |
@@ -113,7 +118,8 @@ Every run leaves a trace in `logs/YYYY-MM-DD.log`:
 `sed` · parameter expansion (`${name%.*}`) · loops over globs · JSON parsing and
 validation (`json`, `try`/`except`) · command-line arguments (`sys.argv`,
 `sys.exit`) · file handling (`os`, `shutil`, `glob`) · pandas (`DataFrame`,
-`astype`, `fillna`, `to_csv`, `isna`) · UTC-timestamped logging
+`astype`, nullable `Int64`, `to_csv`, `isna`) · shared logging module with UTC
+timestamps
 
 ## Running the pipeline
 

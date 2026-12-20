@@ -10,25 +10,8 @@ Every result is written to the daily log.
 import json
 import sys
 import os
-import datetime
 
-# ---------- logging ----------
-LOGS_DIR = "logs"
-TODAY = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-LOG_FILE = os.path.join(LOGS_DIR, f"{TODAY}.log")
-os.makedirs(LOGS_DIR, exist_ok=True)
-
-def log(message):
-    """
-    Append a UTC-timestamped message to the daily log file.
-
-    Format:
-    YYYY-MM-DDTHH:MM:SSZ - validate_json.py: <message>
-    """
-    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    with open(LOG_FILE, "a") as f:
-        f.write(f"{timestamp} - validate_json.py: {message}\n")
-# -----------------------------
+from pipeline_log import log
 
 # Exactly one argument is expected: the path of the JSON file
 if len(sys.argv) != 2:

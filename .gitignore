@@ -9,3 +9,5 @@ valid_files.txt
 # Emergency backups created by nano
 *.save*
 
+# Python bytecode cache, created when the scripts import pipeline_log.py
+__pycache__/

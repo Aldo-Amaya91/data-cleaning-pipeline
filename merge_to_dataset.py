@@ -9,26 +9,9 @@ dataset/clean_products.csv, using pandas.
 import json
 import os
 import pandas as pd
-import datetime
 import sys
 
-# ---------- logging ----------
-LOGS_DIR = "logs"
-TODAY = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-LOG_FILE = os.path.join(LOGS_DIR, f"{TODAY}.log")
-os.makedirs(LOGS_DIR, exist_ok=True)
-
-def log(message):
-    """
-    Append a UTC-timestamped message to the daily log file.
-
-    Format:
-    YYYY-MM-DDTHH:MM:SSZ - merge_to_dataset.py: <message>
-    """
-    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    with open(LOG_FILE, "a") as f:
-        f.write(f"{timestamp} - merge_to_dataset.py: {message}\n")
-# -----------------------------
+from pipeline_log import log
 
 CLEAN_DIR = "clean"
 DATASET_DIR = "dataset"
@@ -65,9 +48,10 @@ if not rows:
 # ---------- pandas aggregation ----------
 df = pd.DataFrame(rows)
 
-# Light type cleanup: price as float, stock as integer (missing stock -> 0)
+# Type cleanup: price as float, stock as a nullable integer ("Int64"), so
+# missing values stay empty in the CSV instead of becoming 0
 df["price"] = df["price"].astype(float)
-df["stock"] = df["stock"].fillna(0).astype(int)
+df["stock"] = df["stock"].astype("Int64")
 
 df.to_csv(OUTPUT_FILE, index=False)
 log(f"WROTE {OUTPUT_FILE} with {len(df)} rows")

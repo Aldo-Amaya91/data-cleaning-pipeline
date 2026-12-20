@@ -10,26 +10,9 @@ all or nothing: it is archived only if normalizing and writing succeeded.
 import json
 import os
 import shutil
-import datetime
 import sys
 
-# ---------- logging ----------
-LOGS_DIR = "logs"
-TODAY = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-LOG_FILE = os.path.join(LOGS_DIR, f"{TODAY}.log")
-os.makedirs(LOGS_DIR, exist_ok=True)
-
-def log(message):
-    """
-    Append a UTC-timestamped message to the daily log file.
-
-    Format:
-    YYYY-MM-DDTHH:MM:SSZ - process_jsons.py: <message>
-    """
-    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    with open(LOG_FILE, "a") as f:
-        f.write(f"{timestamp} - process_jsons.py: {message}\n")
-# -----------------------------
+from pipeline_log import log
 
 RAW_DIR = "raw"
 CLEAN_DIR = "clean"
@@ -81,19 +64,20 @@ def normalize_json(data):
     # category: "unknown" if missing
     cleaned["category"] = data.get("category", "unknown")
 
-    # price: converted to float; 0.0 if missing or not numeric
+    # price: converted to float; None (empty in the CSV) if missing or not
+    # numeric, because a fake 0 would distort averages and totals
     try:
         cleaned["price"] = float(data.get("price"))
     except (TypeError, ValueError):
-        cleaned["price"] = 0.0
+        cleaned["price"] = None
 
-    # metadata: color as is; stock as an integer (0 if missing or not numeric)
+    # metadata: color as is; stock as an integer (None if missing or not numeric)
     metadata = data.get("metadata", {})
     cleaned["color"] = metadata.get("color")
     try:
-        cleaned["stock"] = int(metadata.get("stock", 0))
+        cleaned["stock"] = int(metadata.get("stock"))
     except (TypeError, ValueError):
-        cleaned["stock"] = 0
+        cleaned["stock"] = None
 
     # created_at: some files use the key "created" instead
     cleaned["created_at"] = metadata.get("created_at", metadata.get("created"))
